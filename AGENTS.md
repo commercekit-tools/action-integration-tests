@@ -4,7 +4,7 @@ Read this file and [CONTRIBUTING.md](CONTRIBUTING.md) before changes. Inspect th
 current branch/status, manifests, workflows, relevant scripts, and tests first.
 Keep changes focused and preserve unrelated work.
 
-- Use Node 24, pnpm 12.6.0, strict code, and existing dependencies.
+- Use Node 26.13.1 for development and builds, pnpm 12.6.0, strict code, and existing dependencies.
 - Keep domain expectations in the shared scenario catalog and lifecycle/control
   behavior in the shared runner. Do not duplicate complete Actions or shared
   package internals.

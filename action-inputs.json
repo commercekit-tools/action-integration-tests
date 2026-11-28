@@ -13,7 +13,8 @@
       "api-base-url",
       "poll-interval-seconds",
       "timeout-minutes"
-    ]
+    ],
+    "runtime": "node24"
   },
   "commercekit-tools/ccv2-deploy": {
     "ref": "1af852b9a00e981da4ea13565bb18c7ce7fda27f",
@@ -39,11 +40,13 @@
       "api-base-url",
       "poll-interval-seconds",
       "timeout-minutes"
-    ]
+    ],
+    "runtime": "node24"
   },
   "commercekit-tools/notify": {
     "ref": "abc752ead104a6e5153c5f166d04ee5e595e0ca6",
-    "inputs": ["provider", "event-json", "event-file", "webhook-url", "fail-on-notification-error"]
+    "inputs": ["provider", "event-json", "event-file", "webhook-url", "fail-on-notification-error"],
+    "runtime": "node24"
   },
   "commercekit-tools/ccv2-build-cleanup": {
     "ref": "8b1786b731be8d2d3fac137cd358d2ee5488bd58",
@@ -62,10 +65,12 @@
       "exclude-build-codes",
       "timeout-minutes",
       "continue-on-delete-error"
-    ]
+    ],
+    "runtime": "node24"
   },
   "commercekit-tools/setup-commercekit": {
     "ref": "52a5a098d89f9ef2c42a234b4c3baa5d60a7a896",
-    "inputs": ["version"]
+    "inputs": ["version"],
+    "runtime": "node24"
   }
 }
