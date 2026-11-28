@@ -21,9 +21,16 @@ jobs:
           node-version-file: .node-version
           registry-url: https://npm.pkg.github.com
           scope: '@commercekit-tools'
+      - run: npm install --global corepack@0.36.0
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Offline format, lint, tests, workflow policy and audit
         run: pnpm quality
+      - name: Set up the Action compatibility runtime
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.21.0'
+      - name: Check the Node 24 reporting compatibility runner
+        run: node --test tests/reporting.test.mjs

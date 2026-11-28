@@ -15,6 +15,40 @@ test('checked-in workflows preserve live-test and release boundaries', () => {
   assert.doesNotThrow(() => validatePolicy(readPolicyFiles()));
 });
 
+test('Node 26 script hosts retain explicit bootstrap and Node 24 Action execution contracts', () => {
+  const path = '.github/workflows/ci.yml';
+  for (const change of [
+    (doc) => {
+      doc.jobs.quality.steps = doc.jobs.quality.steps.filter(
+        (step) => step.run !== 'npm install --global corepack@0.36.0',
+      );
+    },
+    (doc) => {
+      doc.jobs.quality.steps.find((step) => step.with?.['node-version-file']).with = {
+        'node-version': '24',
+      };
+    },
+    (doc) => {
+      doc.jobs.quality.steps = doc.jobs.quality.steps.filter(
+        (step) => step.run !== 'node --test tests/reporting.test.mjs',
+      );
+    },
+  ])
+    assert.throws(() => validatePolicy(mutation(path, change)));
+  const files = readPolicyFiles();
+  const metadata = JSON.parse(files['action-inputs.json']);
+  metadata['commercekit-tools/notify'].runtime = 'node26';
+  files['action-inputs.json'] = JSON.stringify(metadata);
+  assert.throws(() => validatePolicy(files));
+  assert.throws(() =>
+    validatePolicy(
+      mutation('.github/actions/build/action.yml', (doc) => {
+        doc.runs.using = 'node26';
+      }),
+    ),
+  );
+});
+
 test('release triggers, write access, floating Actions and shell interpolation fail closed', () => {
   const path = '.github/workflows/ci.yml';
   const mutations = [

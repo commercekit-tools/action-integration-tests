@@ -68,14 +68,24 @@ separately and does not substitute for registry-backed validation.
 
 ## Development
 
-Use Node 24 and pnpm 12.6.0, then configure local GitHub Packages read access as
+Use Node 26.13.1 and pnpm 12.6.0, then configure local GitHub Packages read access as
 described in [setup](docs/SETUP.md#local-development).
 
 ```sh
+npm install --global corepack@0.36.0
 corepack enable
 pnpm install --frozen-lockfile
 pnpm quality
 ```
+
+Node 26 is the development and workflow-script host; it no longer bundles
+Corepack, so install the pinned bootstrap shown above. The immutable CommerceKit
+Action refs still execute on GitHub's Node 24 runtime. Their runtime/input
+metadata is bound to the same refs in `action-inputs.json`; composite wrappers
+do not replace that execution runtime. The opt-in local reporting replay keeps
+its explicit Node 24 compatibility runner as described in [reporting](docs/REPORTING.md).
+CI runs its focused offline reporting tests on Node 24 after the main Node 26
+quality gate; it does not duplicate the full suite or dispatch live scenarios.
 
 The harness reuses `@commercekit-tools/notification-contract` and
 `@commercekit-tools/ccv2-client`. See the

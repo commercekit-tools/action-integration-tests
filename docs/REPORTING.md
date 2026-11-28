@@ -25,7 +25,7 @@ not used by the normal registry validator or ordinary CI.
 
 ## What executes
 
-`pnpm test:reporting` is an explicit local-only integration command. It verifies
+`scripts/validate-reporting.mjs` is an explicit local-only integration command. It verifies
 normal registry manifests/locks, public package exports/schema, installed package
 bytes against an independently downloaded registry tarball, source commit/tree/
 dirty fingerprints, matching runtime sources and exact bundle hashes. The five
@@ -57,8 +57,12 @@ workflow origin/approval/confirmation guards remain separate and unchanged.
 
 ## Run locally
 
-Use Node 24.21.0 and pnpm 12.6.0. Install normal frozen dependencies in this
-repository and the five reviewed Action checkouts; build each normal committed
+Use the development Node 26.13.1/pnpm 12.6.0 toolchain to install this repository.
+Keep an explicit Node 24 executable for this opt-in compatibility replay: its
+actual bundled Actions must run on their declared Node 24 execution runtime.
+Invoke that executable directly with the reporting environment values shown below;
+the replay retains its Node 24 guard and does not inherit the development host.
+Install normal frozen dependencies in the five reviewed Action checkouts; build each normal committed
 bundle and pass its repository's full validation. Install the existing reviewed
 local Sandbox's dependencies. OpenSSL and a free local HTTPS port are required.
 
@@ -113,7 +117,7 @@ files require a fresh reviewed fingerprint. Hashes identify inputs, not approval
 ```sh
 REPORTING_MANIFEST=/private/tmp/reviewed-reporting-manifest.json \
 REPORTING_LOCAL_ORIGIN=https://localhost:18987 \
-pnpm test:reporting
+/path/to/node24/bin/node scripts/validate-reporting.mjs
 ```
 
 Only HTTPS localhost/127.0.0.1/::1 origins with explicit unprivileged ports and

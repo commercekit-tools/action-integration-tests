@@ -1,6 +1,6 @@
 # Contributing
 
-Use Node 24 and pnpm 12.6.0. Install dependencies with
+Use Node 26.13.1 and pnpm 12.6.0. Install dependencies with
 `pnpm install --frozen-lockfile`, using GitHub Packages credentials held outside
 the repository. Follow [setup](docs/SETUP.md#local-development).
 

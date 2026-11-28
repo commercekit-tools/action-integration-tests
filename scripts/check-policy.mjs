@@ -22,11 +22,16 @@ export function readPolicyFiles() {
     ...compositePaths,
     'action-refs.json',
     'action-inputs.json',
+    '.node-version',
+    'package.json',
   ];
   return Object.fromEntries(paths.map((path) => [path, readFileSync(path, 'utf8')]));
 }
 
 export function validatePolicy(files) {
+  const developmentNode = files['.node-version'].trim();
+  assert.match(developmentNode, /^26\.\d+\.\d+$/);
+  assert.equal(JSON.parse(files['package.json']).engines.node, `>=${developmentNode} <27`);
   const workflows = Object.keys(files).filter((path) => path.startsWith('.github/workflows/'));
   assert.deepEqual([...workflows].sort(), [...workflowPaths].sort(), 'Unreviewed workflow.');
   const pins = JSON.parse(files['action-refs.json']);
@@ -41,6 +46,7 @@ export function validatePolicy(files) {
   );
   for (const [name, snapshot] of Object.entries(metadata)) {
     assert.equal(snapshot.ref, pins[name], 'Input metadata must bind to the adopted Action ref.');
+    assert.equal(snapshot.runtime, 'node24', 'CommerceKit Actions retain Node 24 execution.');
     assert(
       Array.isArray(snapshot.inputs) && snapshot.inputs.length > 0 && snapshot.inputs.length <= 50,
     );
@@ -51,6 +57,24 @@ export function validatePolicy(files) {
   const docs = Object.fromEntries(
     [...workflowPaths, ...compositePaths].map((path) => [path, parse(files[path])]),
   );
+  for (const [path, doc] of Object.entries(docs)) {
+    if (path.startsWith('.github/actions/')) {
+      assert.equal(doc.runs.using, 'composite', 'Wrappers must preserve pinned Action execution.');
+      continue;
+    }
+    for (const job of Object.values(doc.jobs)) {
+      const steps = job.steps ?? [];
+      const install = steps.findIndex((step) => step.run === 'pnpm install --frozen-lockfile');
+      if (install < 0) continue;
+      const setup = steps.findIndex((step) => step.uses?.startsWith('actions/setup-node@'));
+      const bootstrap = steps.findIndex(
+        (step) => step.run === 'npm install --global corepack@0.36.0',
+      );
+      const enable = steps.findIndex((step) => step.run === 'corepack enable');
+      assert(setup >= 0 && bootstrap > setup && enable > bootstrap && install > enable);
+      assert.equal(steps[setup].with['node-version-file'], '.node-version');
+    }
+  }
   const seenActions = new Set();
   function walk(value, path) {
     if (!value || typeof value !== 'object') return;
@@ -114,6 +138,16 @@ export function validatePolicy(files) {
     );
   }
   assert(ci.jobs.quality.steps.some((step) => step.run === 'pnpm quality'));
+  const qualitySteps = ci.jobs.quality.steps;
+  const qualityIndex = qualitySteps.findIndex((step) => step.run === 'pnpm quality');
+  const compatibilityNode = qualitySteps.findIndex(
+    (step) =>
+      step.uses?.startsWith('actions/setup-node@') && step.with?.['node-version'] === '24.21.0',
+  );
+  const compatibilityTest = qualitySteps.findIndex(
+    (step) => step.run === 'node --test tests/reporting.test.mjs',
+  );
+  assert(compatibilityNode > qualityIndex && compatibilityTest > compatibilityNode);
 
   const entry = docs[workflowPaths[1]];
   assert.deepEqual(Object.keys(entry.on), ['workflow_dispatch']);

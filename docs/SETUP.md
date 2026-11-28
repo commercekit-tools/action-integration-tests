@@ -169,13 +169,14 @@ sanitized form.
 
 ## Local development
 
-Use Node 24 and pnpm 12.6.0. Configure a classic GitHub personal access token with
+Use Node 26.13.1 and pnpm 12.6.0. Configure a classic GitHub personal access token with
 `read:packages` in user-level or ephemeral npm authentication outside this
 repository, with organization SSO authorization when required. Never store it in
 source or a repository secret. `npm config get userconfig` identifies the selected
 user configuration; do not print authentication settings.
 
 ```sh
+npm install --global corepack@0.36.0
 corepack enable
 pnpm install --frozen-lockfile
 pnpm quality
@@ -186,6 +187,11 @@ The quality gate is offline with respect to Sandbox and notification providers;
 dependency installation/audit can contact package registries. Do not run the
 live runner from a local shell by weakening its GitHub repository/event/ref
 guards. Use a deliberate manual workflow dispatch after setup.
+
+Node 26 does not include Corepack; the explicit 0.36.0 bootstrap above is also
+used by the existing workflow script hosts. This does not migrate the pinned
+CommerceKit Actions: they continue to execute on Node 24. Preserve their refs,
+Node 24 runtime metadata and manual-run guards when updating the harness.
 
 ## Release hold
 

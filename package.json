@@ -7,7 +7,7 @@
   "description": "Guarded cross-repository Sandbox integration tests for CommerceKit Actions.",
   "packageManager": "pnpm@12.6.0",
   "engines": {
-    "node": ">=24.21.0 <25"
+    "node": ">=26.13.1 <27"
   },
   "scripts": {
     "format": "prettier --write .",
